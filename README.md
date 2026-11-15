@@ -4,7 +4,7 @@ Budget participatif municipal (quadratic voting) et suivi géo-vérifié des
 travaux publics en Tunisie. Backend Django 6 multi-protocole :
 REST (DRF), GraphQL (Strawberry) et gRPC.
 
-**Section :** <BI1> | **Groupe :** <3> | **Membres :** <SARRA_LHIOUI,SAMAR_SAAMALI,INES_JENDOUBI,MARIEM_LAZZEM>
+**Section :** BI1 | **Groupe :** 3 | **Membres :** SARRA_LHIOUI,SAMAR_SAAMALI,INES_JENDOUBI,MARIEM_LAZZEM
 
 ## 1. Contenu livré (Week 1)
 
@@ -17,14 +17,14 @@ REST (DRF), GraphQL (Strawberry) et gRPC.
 
 ## 2. Prérequis
 
-- Python 3.12 
+- Python 3.14 
 - Docker Desktop
 - Git
 
 ## 3. Installation
 
 ```bash
-git clone <https://github.com/Sarra42839/baladiya_trust.git>
+git clone https://github.com/Sarra42839/baladiya_trust.git
 cd baladiya_trust
 python -m venv venv
 venv\Scripts\Activate.ps1          # Windows (Linux/Mac : source venv/bin/activate)
