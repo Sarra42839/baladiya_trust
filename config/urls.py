@@ -5,8 +5,8 @@ from rest_framework_simplejwt.views import TokenRefreshView
 
 from civic import views
 from civic.auth_views import LoginView, RegisterView
-# from civic.graphql_view import BaladiyaGraphQLView   # étape 10
-# from civic.schema import schema                      # étape 10
+from civic.graphql_view import BaladiyaGraphQLView
+from civic.schema import schema
 
 router = DefaultRouter()
 router.register("municipalities", views.MunicipalityViewSet)
@@ -24,5 +24,5 @@ urlpatterns = [
     path("api/auth/refresh/", TokenRefreshView.as_view()),
     path("api/v1/darja-intent/", views.DarjaIntentView.as_view()),
     path("api/v1/", include(router.urls)),
-    # path("graphql/", BaladiyaGraphQLView.as_view(schema=schema)),   # étape 10
+    path("graphql/", BaladiyaGraphQLView.as_view(schema=schema)),
 ]
