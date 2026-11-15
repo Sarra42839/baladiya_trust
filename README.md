@@ -24,7 +24,7 @@ REST (DRF), GraphQL (Strawberry) et gRPC.
 ## 3. Installation
 
 ```bash
-git clone <URL_DU_DEPOT>
+git clone <https://github.com/Sarra42839/baladiya_trust.git>
 cd baladiya_trust
 python -m venv venv
 venv\Scripts\Activate.ps1          # Windows (Linux/Mac : source venv/bin/activate)
