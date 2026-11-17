@@ -13,9 +13,8 @@ eth_address_validator = RegexValidator(
 MAX_VOTES_PER_PROPOSAL = 10   # plafond du quadratic voting (coût max = 100 crédits)
 
 
-# ===============================================================
+
 # 1. UTILISATEUR : 4 rôles
-# ===============================================================
 class StakeholderUser(AbstractUser):
     class Role(models.TextChoices):
         CITIZEN = "CITIZEN", "Citoyen / Habitant de la commune"
@@ -35,9 +34,8 @@ class StakeholderUser(AbstractUser):
         return f"{self.username} ({self.role})"
 
 
-# ===============================================================
+
 # 2. COMMUNE (équivalent de CooperativeUnit)
-# ===============================================================
 class Municipality(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     name = models.CharField(max_length=120)
@@ -59,9 +57,8 @@ class Municipality(models.Model):
         return f"{self.name} ({self.governorate})"
 
 
-# ===============================================================
+
 # 3. PROPOSITION CITOYENNE
-# ===============================================================
 class Proposal(models.Model):
     class Status(models.TextChoices):
         SUBMITTED = "SUBMITTED", "Soumise"
@@ -105,9 +102,8 @@ class Proposal(models.Model):
         return f"Proposal #{self.pk} [{self.status}]"
 
 
-# ===============================================================
+
 # 4. VOTE (quadratic voting : coût = votes_count ** 2)
-# ===============================================================
 class Vote(models.Model):
     voter = models.ForeignKey(
         StakeholderUser, on_delete=models.PROTECT, related_name="votes")
@@ -134,9 +130,8 @@ class Vote(models.Model):
         return f"{self.voter_id} -> {self.proposal_id} x{self.votes_count}"
 
 
-# ===============================================================
+
 # 5. CHANTIER (équivalent de ResourceNodePlot)
-# ===============================================================
 class PublicWorksProject(models.Model):
     class Status(models.TextChoices):
         PLANNED = "PLANNED", "Planifié"
@@ -174,9 +169,8 @@ class PublicWorksProject(models.Model):
         return f"{self.project_code} - {self.title}"
 
 
-# ===============================================================
+
 # 6. TRANCHE BUDGÉTAIRE (déblocage par jalons)
-# ===============================================================
 class BudgetTranche(models.Model):
     project = models.ForeignKey(
         PublicWorksProject, on_delete=models.CASCADE, related_name="tranches")
@@ -203,9 +197,7 @@ class BudgetTranche(models.Model):
         return f"{self.project_id} tranche {self.order}"
 
 
-# ===============================================================
 # 7. TÉLÉMÉTRIE (équivalent de TelemetryReading)
-# ===============================================================
 class ProgressReading(models.Model):
     class MetricType(models.TextChoices):
         PROGRESS = "PROGRESS", "Avancement du chantier (%)"
@@ -233,9 +225,7 @@ class ProgressReading(models.Model):
         return f"{self.project_id} {self.metric_type}={self.value}"
 
 
-# ===============================================================
 # 8. ANOMALIE (équivalent de AnomalyAndForecastEvent)
-# ===============================================================
 class AnomalyEvent(models.Model):
     class Severity(models.TextChoices):
         LOW = "LOW", "Faible"
@@ -262,9 +252,7 @@ class AnomalyEvent(models.Model):
         return f"{self.anomaly_type} [{self.severity}]"
 
 
-# ===============================================================
-# 9. EXÉCUTION DE L'AGENT IA (identique au template du prof)
-# ===============================================================
+# 9. EXÉCUTION DE L'AGENT IA 
 class AgentLoopExecution(models.Model):
     thread_id = models.CharField(max_length=64, db_index=True)
     trigger_source = models.CharField(max_length=64)   # Darja_Voice, gRPC_Anomaly, Scheduled_Audit
@@ -287,9 +275,8 @@ class AgentLoopExecution(models.Model):
         return f"Agent {self.thread_id}"
 
 
-# ===============================================================
-# 10. REÇU BLOCKCHAIN / ZK (identique au template du prof)
-# ===============================================================
+
+# 10. REÇU BLOCKCHAIN / ZK 
 class OnChainZKReceipt(models.Model):
     agent_execution = models.OneToOneField(
         AgentLoopExecution, on_delete=models.CASCADE, related_name="zk_receipt")
@@ -302,4 +289,4 @@ class OnChainZKReceipt(models.Model):
 
     def __str__(self):
         return f"Receipt {self.tx_hash[:10]}..."
-# Create your models here.
+

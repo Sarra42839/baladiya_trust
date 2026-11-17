@@ -1,0 +1,173 @@
+classDiagram
+direction LR
+
+class AbstractUser {
+  <<Django>>
+}
+class StakeholderUser {
+  +str username
+  +Role role
+  +str governorate
+  +str wallet_address
+  +str preferred_dialect
+  +int voice_credits
+}
+class Municipality {
+  +UUID id
+  +str name
+  +str governorate
+  +Decimal annual_budget_tnd
+  +str contract_address
+  +datetime created_at
+}
+class Proposal {
+  +str text_original
+  +str language
+  +ProposalCategory category
+  +Decimal estimated_cost_tnd
+  +str cluster_id
+  +ProposalStatus status
+  +datetime created_at
+}
+class Vote {
+  +int votes_count
+  +datetime created_at
+  +int credit_cost()
+}
+class PublicWorksProject {
+  +str project_code
+  +str title
+  +Decimal total_budget_tnd
+  +float latitude
+  +float longitude
+  +ProjectStatus status
+  +str contractor_name
+}
+class BudgetTranche {
+  +int order
+  +Decimal amount_tnd
+  +float required_progress_pct
+  +bool is_released
+  +datetime released_at
+}
+class ProgressReading {
+  +datetime timestamp
+  +MetricType metric_type
+  +float value
+  +str photo_hash
+  +Protocol ingestion_protocol
+}
+class AnomalyEvent {
+  +datetime detected_at
+  +AnomalyKind anomaly_type
+  +Severity severity
+  +float isolation_forest_score
+  +float forecasted_delay_days
+}
+class AgentLoopExecution {
+  +str thread_id
+  +str trigger_source
+  +str darja_transcript
+  +json parsed_intent_json
+  +json mcp_tools_invoked
+  +json skills_executed
+  +str final_recommendation
+  +float confidence_score
+  +datetime created_at
+}
+class OnChainZKReceipt {
+  +str zk_commitment_hash
+  +json public_inputs_json
+  +str tx_hash
+  +int block_number
+  +str network_name
+  +bool is_verified_on_chain
+}
+
+class Role {
+  <<enumeration>>
+  CITIZEN
+  MUNICIPAL_AUDITOR
+  NATIONAL_ADMIN
+  AGENT_SERVICE
+}
+class ProposalStatus {
+  <<enumeration>>
+  SUBMITTED
+  CLUSTERED
+  VOTING
+  FUNDED
+  REJECTED
+}
+class ProposalCategory {
+  <<enumeration>>
+  ROAD
+  SCHOOL
+  LIGHTING
+  WASTE
+  OTHER
+}
+class ProjectStatus {
+  <<enumeration>>
+  PLANNED
+  IN_PROGRESS
+  STALLED
+  COMPLETED
+}
+class MetricType {
+  <<enumeration>>
+  PROGRESS
+  SPEND
+  VOTE_VEL
+}
+class Protocol {
+  <<enumeration>>
+  gRPC
+  REST
+  GraphQL
+}
+class Severity {
+  <<enumeration>>
+  LOW
+  MEDIUM
+  CRITICAL
+}
+class AnomalyKind {
+  <<enumeration>>
+  PROGRESS_LAG
+  SYBIL_VOTES
+  SPEND_OVERRUN
+}
+
+AbstractUser <|-- StakeholderUser
+
+StakeholderUser "1" --> "0..*" Proposal : author
+StakeholderUser "1" --> "0..*" Vote : voter
+Municipality "1" --> "0..*" Proposal
+Municipality "1" --> "0..*" PublicWorksProject
+Proposal "1" --> "0..*" Vote
+Proposal "0..1" --> "0..1" PublicWorksProject : becomes
+PublicWorksProject "1" --> "0..*" BudgetTranche
+PublicWorksProject "1" --> "0..*" ProgressReading
+PublicWorksProject "1" --> "0..*" AnomalyEvent
+AgentLoopExecution "1" --> "0..1" OnChainZKReceipt
+
+StakeholderUser ..> Role
+Proposal ..> ProposalStatus
+Proposal ..> ProposalCategory
+PublicWorksProject ..> ProjectStatus
+ProgressReading ..> MetricType
+ProgressReading ..> Protocol
+AnomalyEvent ..> Severity
+AnomalyEvent ..> AnomalyKind
+
+note for StakeholderUser "wallet_address validee par regex 0x + 40 hexa ; governorate indexe"
+note for Municipality "CHECK annual_budget_tnd positif ; governorate indexe"
+note for Proposal "INDEX (municipality, status, -created_at) ; CHECK cout positif ou nul ; author PROTECT"
+note for Vote "UNIQUE (voter, proposal) ; votes_count entre 1 et 10 ; credit_cost = votes_count au carre ; voter PROTECT"
+note for PublicWorksProject "project_code UNIQUE ; CHECK budget positif ; CHECK GPS valide ; INDEX (municipality, status)"
+note for BudgetTranche "UNIQUE (project, order) ; CHECK amount positif ; CHECK progress entre 0 et 100"
+note for ProgressReading "INDEX (project, metric_type, -timestamp)"
+note for AnomalyEvent "INDEX (project, -detected_at)"
+note for AgentLoopExecution "CHECK confidence_score entre 0 et 1 ; thread_id indexe"
+note for OnChainZKReceipt "zk_commitment_hash UNIQUE ; tx_hash UNIQUE"
