@@ -1,0 +1,28 @@
+sequenceDiagram
+    participant S as Simulateur (Python)
+    participant G as Serveur gRPC (grpcio)
+    participant DB as PostgreSQL
+    participant ML as Module ML (Week 2, à venir)
+
+    Note over S: Graine fixe, anomalies injectées, écriture de ground_truth.json
+    S->>G: StreamTelemetry (flux de TelemetryPacket signés HMAC-SHA256)
+    loop pour chaque paquet reçu
+        G->>G: Vérifier la signature HMAC et le metric_type
+        alt signature ou metric_type invalide
+            G->>G: Ignorer le paquet
+        else paquet authentique
+            G->>DB: Chercher le projet par project_code (mis en cache)
+            alt projet inconnu ou timestamp illisible
+                G->>G: Ignorer le paquet
+            else paquet valide
+                G->>G: Ajouter la mesure au lot
+                opt le lot atteint 100 mesures
+                    G->>DB: bulk_create ProgressReading
+                end
+            end
+        end
+    end
+    G->>DB: bulk_create du dernier lot
+    G-->>S: IngestAck (accepted_count, anomaly_triggered=false)
+    Note over G,ML: Week 2 à venir - IsolationForest sur les nouvelles mesures
+    ML->>DB: Créer AnomalyEvent (retard, vote sybil)

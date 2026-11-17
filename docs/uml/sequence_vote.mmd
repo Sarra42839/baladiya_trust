@@ -1,0 +1,35 @@
+sequenceDiagram
+    actor C as Citoyen
+    participant API as API REST (DRF)
+    participant JWT as SimpleJWT
+    participant DB as PostgreSQL
+
+    C->>API: POST /api/auth/login/ (username, password)
+    API->>DB: Vérifier l'utilisateur
+    DB-->>API: StakeholderUser
+    API->>JWT: Générer tokens (role, governorate, wallet_address)
+    JWT-->>C: access + refresh
+
+    C->>API: POST /api/v1/proposals/{id}/vote/ (Bearer access, votes_count)
+    API->>JWT: Valider signature et expiration
+    Note over API: Contrôles évalués dans l'ordre du code (retour anticipé)
+    alt token absent, invalide ou expiré
+        API-->>C: 401 Unauthorized
+    else rôle différent de CITIZEN
+        API-->>C: 403 Forbidden
+    else proposition introuvable
+        API-->>C: 404 Not Found
+    else proposition FUNDED ou REJECTED
+        API-->>C: 400 Vote fermé
+    else votes_count hors de 1 à 10
+        API-->>C: 400 Bad Request
+    else requête valide
+        API->>DB: Verrouiller l'utilisateur et calculer les crédits déjà dépensés
+        alt dépensés + n au carré dépassent voice_credits
+            API-->>C: 400 Crédits insuffisants
+        else crédits suffisants
+            API->>DB: update_or_create Vote
+            DB-->>API: Vote
+            API-->>C: 201 Created, ou 200 OK si le vote existait déjà
+        end
+    end
