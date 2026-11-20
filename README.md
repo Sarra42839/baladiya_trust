@@ -26,18 +26,18 @@ REST (DRF), GraphQL (Strawberry) et gRPC.
 ```bash
 git clone https://github.com/Sarra42839/baladiya_trust.git
 cd baladiya_trust
-python -m venv venv
-venv\Scripts\Activate.ps1          # Windows (Linux/Mac : source venv/bin/activate)
-pip install -r requirements.txt
+pip install pipenv
+pipenv install
+pipenv shell
 copy .env.example .env             # Linux/Mac : cp .env.example .env
 ```
 
-Ouvrir `.env` et remplacer chaque valeur `change-me`. Générer une clé secrète :
-`python -c "import secrets; print(secrets.token_urlsafe(50))"`
+Alternative sans Pipenv : `pip install -r requirements.txt`.
 
 ## 4. Lancement
 
 ```bash
+pipenv shell
 docker compose up -d db redis
 python manage.py migrate
 python manage.py seed_demo
@@ -46,8 +46,17 @@ python manage.py runserver
 
 Dans un second terminal, pour la télémétrie :
 
+Dans un second terminal, pour la télémétrie :
+
 ```bash
+pipenv shell
 python grpc_service/server.py
+```
+
+Dans un troisième terminal :
+
+```bash
+pipenv shell
 python simulator/tunisian_simulator.py --projects RD-001 SCH-002 --inject
 ```
 
