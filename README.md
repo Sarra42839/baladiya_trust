@@ -46,8 +46,6 @@ python manage.py runserver
 
 Dans un second terminal, pour la télémétrie :
 
-Dans un second terminal, pour la télémétrie :
-
 ```bash
 pipenv shell
 python grpc_service/server.py
