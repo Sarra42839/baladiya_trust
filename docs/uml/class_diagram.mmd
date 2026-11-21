@@ -65,6 +65,7 @@ class AnomalyEvent {
   +float forecasted_delay_days
 }
 class AgentLoopExecution {
+  +PublicWorksProject project
   +str thread_id
   +str trigger_source
   +str darja_transcript
@@ -150,6 +151,7 @@ Proposal "0..1" --> "0..1" PublicWorksProject : becomes
 PublicWorksProject "1" --> "0..*" BudgetTranche
 PublicWorksProject "1" --> "0..*" ProgressReading
 PublicWorksProject "1" --> "0..*" AnomalyEvent
+PublicWorksProject "0..1" --> "0..*" AgentLoopExecution
 AgentLoopExecution "1" --> "0..1" OnChainZKReceipt
 
 StakeholderUser ..> Role
@@ -169,5 +171,5 @@ note for PublicWorksProject "project_code UNIQUE ; CHECK budget positif ; CHECK 
 note for BudgetTranche "UNIQUE (project, order) ; CHECK amount positif ; CHECK progress entre 0 et 100"
 note for ProgressReading "INDEX (project, metric_type, -timestamp)"
 note for AnomalyEvent "INDEX (project, -detected_at)"
-note for AgentLoopExecution "CHECK confidence_score entre 0 et 1 ; thread_id indexe"
+note for AgentLoopExecution "project optionnel (SET_NULL) ; INDEX (project, -created_at) ; CHECK confidence_score entre 0 et 1 ; thread_id indexe"
 note for OnChainZKReceipt "zk_commitment_hash UNIQUE ; tx_hash UNIQUE"

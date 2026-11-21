@@ -1,9 +1,11 @@
 import uuid
+from datetime import datetime
 from decimal import Decimal
 from typing import List, Optional
 
 import strawberry
 from asgiref.sync import sync_to_async
+from strawberry.scalars import JSON
 from strawberry.types import Info
 
 from . import models
@@ -21,6 +23,7 @@ class AnomalyType:
     severity: str
     isolation_forest_score: float
     forecasted_delay_days: float
+    detected_at: datetime
 
 
 @strawberry.type
@@ -30,6 +33,34 @@ class TrancheType:
     amount_tnd: Decimal
     required_progress_pct: float
     is_released: bool
+
+
+@strawberry.type
+class ZKReceiptType:
+    id: int
+    tx_hash: str
+    zk_commitment_hash: str
+    block_number: int
+    network_name: str
+    is_verified_on_chain: bool
+
+
+@strawberry.type
+class AgentExecutionType:
+    id: int
+    thread_id: str
+    trigger_source: str
+    darja_transcript: str
+    parsed_intent_json: JSON
+    mcp_tools_invoked: JSON
+    skills_executed: JSON
+    final_recommendation: str
+    confidence_score: float
+    created_at: datetime
+
+    @strawberry.field
+    async def zk_receipt(self, info: Info) -> Optional[ZKReceiptType]:
+        return await info.context["loaders"]["receipts"].load(self.id)
 
 
 @strawberry.type
@@ -50,6 +81,10 @@ class ProjectType:
     async def tranches(self, info: Info) -> List[TrancheType]:
         return await info.context["loaders"]["tranches"].load(self.id)
 
+    @strawberry.field
+    async def agent_executions(self, info: Info) -> List[AgentExecutionType]:
+        return await info.context["loaders"]["executions"].load(self.id)
+
 
 @strawberry.type
 class MunicipalityType:
@@ -61,16 +96,6 @@ class MunicipalityType:
     @strawberry.field
     async def projects(self, info: Info) -> List[ProjectType]:
         return await info.context["loaders"]["projects"].load(self.id)
-
-
-@strawberry.type
-class ZKReceiptType:
-    id: int
-    tx_hash: str
-    zk_commitment_hash: str
-    block_number: int
-    network_name: str
-    is_verified_on_chain: bool
 
 
 @strawberry.type
@@ -94,6 +119,12 @@ class Query:
         if status:
             qs = qs.filter(status=status)
         return await sync_to_async(list)(qs)
+
+    @strawberry.field
+    async def agent_executions(self, info: Info) -> List[AgentExecutionType]:
+        require_auth(info)
+        return await sync_to_async(list)(
+            models.AgentLoopExecution.objects.order_by("-created_at")[:50])
 
     @strawberry.field
     async def zk_receipts(self, info: Info) -> List[ZKReceiptType]:

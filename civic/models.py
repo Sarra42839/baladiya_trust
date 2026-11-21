@@ -35,7 +35,7 @@ class StakeholderUser(AbstractUser):
 
 
 
-# 2. COMMUNE (équivalent de CooperativeUnit)
+# 2. COMMUNE 
 class Municipality(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     name = models.CharField(max_length=120)
@@ -131,7 +131,7 @@ class Vote(models.Model):
 
 
 
-# 5. CHANTIER (équivalent de ResourceNodePlot)
+# 5. CHANTIER 
 class PublicWorksProject(models.Model):
     class Status(models.TextChoices):
         PLANNED = "PLANNED", "Planifié"
@@ -197,7 +197,7 @@ class BudgetTranche(models.Model):
         return f"{self.project_id} tranche {self.order}"
 
 
-# 7. TÉLÉMÉTRIE (équivalent de TelemetryReading)
+# 7. TÉLÉMÉTRIE 
 class ProgressReading(models.Model):
     class MetricType(models.TextChoices):
         PROGRESS = "PROGRESS", "Avancement du chantier (%)"
@@ -225,7 +225,7 @@ class ProgressReading(models.Model):
         return f"{self.project_id} {self.metric_type}={self.value}"
 
 
-# 8. ANOMALIE (équivalent de AnomalyAndForecastEvent)
+# 8. ANOMALIE 
 class AnomalyEvent(models.Model):
     class Severity(models.TextChoices):
         LOW = "LOW", "Faible"
@@ -254,6 +254,9 @@ class AnomalyEvent(models.Model):
 
 # 9. EXÉCUTION DE L'AGENT IA 
 class AgentLoopExecution(models.Model):
+    project = models.ForeignKey(
+        PublicWorksProject, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="agent_executions")
     thread_id = models.CharField(max_length=64, db_index=True)
     trigger_source = models.CharField(max_length=64)   # Darja_Voice, gRPC_Anomaly, Scheduled_Audit
     darja_transcript = models.TextField(blank=True)
@@ -265,6 +268,7 @@ class AgentLoopExecution(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        indexes = [models.Index(fields=["project", "-created_at"])]
         constraints = [
             models.CheckConstraint(
                 condition=models.Q(confidence_score__range=(0, 1)),

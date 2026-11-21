@@ -123,6 +123,8 @@ N votes sur une proposition coûtent N² crédits. Chaque utilisateur dispose de
 
 Autres ajouts : `Proposal`, `Vote`, `BudgetTranche`, champ `voice_credits`.
 
+Ajout sur AgentLoopExecution : champ optionnel `project` (lien vers le chantier), pour la requête GraphQL imbriquée.
+
 ## 11. Données de télémétrie
 
 Le simulateur utilise une graine fixe (`--seed 42`) : mêmes données à chaque
