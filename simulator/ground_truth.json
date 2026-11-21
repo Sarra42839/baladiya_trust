@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "project_code": "RD-001",
+    "metric_type": "PROGRESS",
+    "anomaly_type": "PROGRESS_LAG",
+    "start": "2026-01-06T00:00:00+00:00",
+    "end": "2026-01-11T00:00:00+00:00"
+  },
+  {
+    "project_code": "SCH-002",
+    "metric_type": "VOTE_VEL",
+    "anomaly_type": "SYBIL_VOTES",
+    "start": "2026-01-13T12:00:00+00:00",
+    "end": "2026-01-13T18:00:00+00:00"
+  }
+]

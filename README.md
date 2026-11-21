@@ -128,9 +128,15 @@ Ajout sur AgentLoopExecution : champ optionnel `project` (lien vers le chantier)
 ## 11. Données de télémétrie
 
 Le simulateur utilise une graine fixe (`--seed 42`) : mêmes données à chaque
-exécution. Avec `--inject`, il crée un chantier à l'arrêt (premier projet) et
-une rafale de faux votes (dernier projet). La vérité terrain est écrite dans
+exécution. Il simule le cycle jour/nuit (chantier actif de 7 h à 17 h, pas le
+dimanche), un cycle saisonnier (séance unique en juillet-août, pluies de
+décembre à février, soirées de vote plus actives en été) et deux anomalies
+injectées avec `--inject` : un chantier à l'arrêt (premier projet) et une rafale
+de faux votes (dernier projet). La vérité terrain est écrite dans
 `simulator/ground_truth.json` pour l'évaluation Precision/Recall/F1 du Week 2.
+
+Options : `--start AAAA-MM-JJ`, `--days N`, `--hours N`, `--seed N`, `--dry-run`
+(affiche l'avancement moyen par heure sans envoyer de données).
 
 ## 12. Tests
 
