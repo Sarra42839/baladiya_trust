@@ -158,3 +158,7 @@ if os.environ.get("SQL_LOG") == "True":
         "handlers": {"console": {"class": "logging.StreamHandler"}},
         "loggers": {"django.db.backends": {"handlers": ["console"], "level": "DEBUG"}},
     }
+# Couche de messages Channels : en mémoire pour le développement.
+CHANNEL_LAYERS = {
+    "default": {"BACKEND": "channels.layers.InMemoryChannelLayer"},
+}
