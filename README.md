@@ -4,7 +4,7 @@ Budget participatif municipal (quadratic voting) et suivi géo-vérifié des
 travaux publics en Tunisie. Backend Django 6 multi-protocole :
 REST (DRF), GraphQL (Strawberry) et gRPC.
 
-**Section :** BI1 | **Groupe :** 3 | **Membres :** SARRA_LHIOUI,SAMAR_SAAMALI,INES_JENDOUBI,MARIEM_LAZZEM
+**Section :** BI1 | **Groupe :** 3 | **Membres :** SARRA_LHIOUI,SAMAR_SAAMALI,INES_JENDOUBI,MARIEM_LAZZEM,EMNA_BEN_FADHEL
 
 ## 1. Contenu livré (Week 1)
 
