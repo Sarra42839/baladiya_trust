@@ -2,7 +2,7 @@ import uuid
 
 from django.contrib.auth import get_user_model
 from django.db import transaction
-from rest_framework import status, viewsets
+from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -101,6 +101,8 @@ class ProgressReadingViewSet(viewsets.ModelViewSet):
     filterset_fields = ["project", "metric_type"]
     ordering_fields = ["timestamp", "value"]
     permission_classes = [ReadOnlyOrStaff]
+    def perform_create(self, serializer):
+        serializer.save(ingestion_protocol=ProgressReading.Protocol.REST)
 
 
 class AnomalyEventViewSet(viewsets.ModelViewSet):
@@ -114,10 +116,16 @@ class AnomalyEventViewSet(viewsets.ModelViewSet):
         return [IsAgentOrAdmin()]
 
 
-class ZKReceiptViewSet(viewsets.ReadOnlyModelViewSet):
+class ZKReceiptViewSet(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
+    """Lecture pour tout connecté ; création réservée à l'agent et à l'admin."""
     queryset = OnChainZKReceipt.objects.order_by("-id")
     serializer_class = OnChainZKReceiptSerializer
     filterset_fields = ["network_name", "is_verified_on_chain"]
+
+    def get_permissions(self):
+        if self.action == "create":
+            return [IsAgentOrAdmin()]
+        return [IsAuthenticated()]
 
 
 class DarjaIntentView(APIView):

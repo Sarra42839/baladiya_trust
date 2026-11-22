@@ -101,6 +101,7 @@ Le rôle n'est pas modifiable à l'inscription : seul un administrateur peut le 
 | Gérer les communes | non | non | oui | non |
 | Créer projets, tranches, télémétrie | non | oui | oui | oui |
 | Écrire des anomalies | non | non | oui | oui |
+| Écrire des reçus ZK | non | non | oui | oui |
 
 ## 9. Vote quadratique
 
@@ -124,6 +125,7 @@ N votes sur une proposition coûtent N² crédits. Chaque utilisateur dispose de
 Autres ajouts : `Proposal`, `Vote`, `BudgetTranche`, champ `voice_credits`.
 
 Ajout sur AgentLoopExecution : champ optionnel `project` (lien vers le chantier), pour la requête GraphQL imbriquée.
+Noms des endpoints : `cooperatives` du guide devient `municipalities`. Classes de permission : IsCoopMember devient IsCitizen, IsRegionalAuditor devient IsMunicipalAuditor.
 
 ## 11. Données de télémétrie
 

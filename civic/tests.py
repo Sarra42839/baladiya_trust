@@ -5,7 +5,7 @@ from django.db import IntegrityError, transaction
 from django.test import TestCase
 from rest_framework.test import APITestCase
 from rest_framework_simplejwt.tokens import AccessToken
-
+from .models import AgentLoopExecution, ProgressReading
 from .models import BudgetTranche, Municipality, Proposal, PublicWorksProject
 from .models import StakeholderUser as User
 
@@ -131,3 +131,35 @@ class QuadraticVotingTests(APITestCase):
         self.client.force_authenticate(make_user("aud", User.Role.MUNICIPAL_AUDITOR))
         r = self.client.post(f"/api/v1/proposals/{self.p1.pk}/vote/", {"votes_count": 1}, format="json")
         self.assertEqual(r.status_code, 403)
+class RestIngestionTests(APITestCase):
+    def test_rest_reading_is_labelled_rest(self):
+        project = make_project(make_municipality())
+        self.client.force_authenticate(make_user("aud", User.Role.MUNICIPAL_AUDITOR))
+        r = self.client.post("/api/v1/telemetry/", {
+            "project": project.pk, "timestamp": "2026-11-01T10:00:00Z",
+            "metric_type": "PROGRESS", "value": 12.5}, format="json")
+        self.assertEqual(r.status_code, 201)
+        self.assertEqual(ProgressReading.objects.get().ingestion_protocol, "REST")
+
+
+class ZKReceiptApiTests(APITestCase):
+    def setUp(self):
+        execution = AgentLoopExecution.objects.create(
+            thread_id="t-1", trigger_source="gRPC_Anomaly",
+            final_recommendation="ok", confidence_score=0.9)
+        self.payload = {
+            "agent_execution": execution.pk,
+            "zk_commitment_hash": "0x" + "a" * 64,
+            "tx_hash": "0x" + "b" * 64,
+            "block_number": 5,
+        }
+
+    def test_citizen_cannot_post_receipt(self):
+        self.client.force_authenticate(make_user("c"))
+        r = self.client.post("/api/v1/zk-receipts/", self.payload, format="json")
+        self.assertEqual(r.status_code, 403)
+
+    def test_agent_can_post_receipt(self):
+        self.client.force_authenticate(make_user("ag", User.Role.AGENT_SERVICE))
+        r = self.client.post("/api/v1/zk-receipts/", self.payload, format="json")
+        self.assertEqual(r.status_code, 201)
